@@ -107,7 +107,50 @@ function X($f) { $x0 + ([Math]::Log10($f) - $lfMin) / ($lfMax - $lfMin) * ($x1 -
 
 # $series: lista de @{ d = dados; cor; nome; tracejado }
 # $eixo: @{ gMin; gMax; gPasso; pMin; pMax; pPasso; legX; legY }
-function Bode-Svg($arquivo, $titulo, $series, $eixo, [switch]$soGanho) {
+# $notas: marcacoes sobre o grafico, desenhadas por cima das curvas
+#   @{ tipo = 'vlinha'; f; texto }                                  linha vertical nos dois paineis
+#   @{ tipo = 'ponto'; painel = 'g'|'p'; f; v; cor; texto; dx; dy; ancora }   ponto com rotulo
+#   @{ tipo = 'texto'; painel; f; v; cor; texto; ancora }           rotulo solto
+#   @{ tipo = 'inclinacao'; d; fa; fb; cor; texto; desl }           rotulo alinhado ao trecho da curva de ganho
+function Notas-Svg($s, $notas, $YG, $YP, $temFase) {
+    $halo = "paint-order='stroke' stroke='white' stroke-width='3.5' stroke-linejoin='round'"
+    foreach ($n in $notas) {
+        $cor = if ($n.cor) { $n.cor } else { '#333' }
+        switch ($n.tipo) {
+            'vlinha' {
+                $x = N (X $n.f); $yb = if ($temFase) { $pBot } else { $gBot }
+                [void]$s.AppendLine("<line x1='$x' y1='$gTop' x2='$x' y2='$yb' stroke='#555' stroke-width='1.2' stroke-dasharray='4 3'/>")
+                [void]$s.AppendLine("<text x='$x' y='$($gTop - 6)' font-size='14' font-weight='bold' text-anchor='middle' fill='#333'>$($n.texto)</text>")
+            }
+            'ponto' {
+                $y = if ($n.painel -eq 'p') { & $YP $n.v } else { & $YG $n.v }
+                $x = X $n.f; $dx = if ($null -ne $n.dx) { $n.dx } else { 8 }; $dy = if ($null -ne $n.dy) { $n.dy } else { -8 }
+                $anc = if ($n.ancora) { $n.ancora } else { 'start' }
+                [void]$s.AppendLine("<circle cx='$(N $x)' cy='$(N $y)' r='4.5' fill='$cor' stroke='white' stroke-width='1.5'/>")
+                if ($n.texto) {
+                    [void]$s.AppendLine("<line x1='$(N $x)' y1='$(N $y)' x2='$(N ($x + $dx * 0.8))' y2='$(N ($y + $dy * 0.8))' stroke='$cor' stroke-width='1'/>")
+                    [void]$s.AppendLine("<text x='$(N ($x + $dx))' y='$(N ($y + $dy))' dy='4' font-size='14' font-weight='bold' text-anchor='$anc' fill='$cor' $halo>$($n.texto)</text>")
+                }
+            }
+            'texto' {
+                $y = if ($n.painel -eq 'p') { & $YP $n.v } else { & $YG $n.v }
+                $anc = if ($n.ancora) { $n.ancora } else { 'start' }
+                [void]$s.AppendLine("<text x='$(N (X $n.f))' y='$(N $y)' dy='4' font-size='14' font-weight='bold' text-anchor='$anc' fill='$cor' $halo>$($n.texto)</text>")
+            }
+            'inclinacao' {
+                $xa = X $n.fa; $xb = X $n.fb; $ya = & $YG (Em $n.d $n.fa 1); $yb = & $YG (Em $n.d $n.fb 1)
+                $ang = [Math]::Atan2($yb - $ya, $xb - $xa) * 180 / [Math]::PI
+                $desl = if ($null -ne $n.desl) { $n.desl } else { -8 }
+                $xm = ($xa + $xb) / 2; $ym = ($ya + $yb) / 2
+                $rad = ($ang - 90) * [Math]::PI / 180
+                $xt = $xm - $desl * [Math]::Cos($rad); $yt = $ym - $desl * [Math]::Sin($rad)
+                [void]$s.AppendLine("<text x='$(N $xt)' y='$(N $yt)' font-size='14' font-weight='bold' text-anchor='middle' fill='$cor' transform='rotate($(N $ang) $(N $xt) $(N $yt))' $halo>$($n.texto)</text>")
+            }
+        }
+    }
+}
+
+function Bode-Svg($arquivo, $titulo, $series, $eixo, [switch]$soGanho, $notas) {
     $gMin = $eixo.gMin; $gMax = $eixo.gMax; $pMin = $eixo.pMin; $pMax = $eixo.pMax
     $YG = { param($v) $gBot - ($v - $gMin) / ($gMax - $gMin) * ($gBot - $gTop) }
     $YP = { param($v) $pBot - ($v - $pMin) / ($pMax - $pMin) * ($pBot - $pTop) }
@@ -118,7 +161,7 @@ function Bode-Svg($arquivo, $titulo, $series, $eixo, [switch]$soGanho) {
     [void]$s.AppendLine("<svg xmlns='http://www.w3.org/2000/svg' width='$W' height='$alt' viewBox='0 0 $W $alt' font-family='Arial, Helvetica, sans-serif'>")
     [void]$s.AppendLine("<rect width='100%' height='100%' fill='white'/>")
     [void]$s.AppendLine("<defs><clipPath id='cg'><rect x='$x0' y='$gTop' width='$($x1 - $x0)' height='$($gBot - $gTop)'/></clipPath><clipPath id='cp'><rect x='$x0' y='$pTop' width='$($x1 - $x0)' height='$($pBot - $pTop)'/></clipPath></defs>")
-    [void]$s.AppendLine("<text x='$(($x0 + $x1) / 2)' y='30' font-size='15' font-weight='bold' text-anchor='middle' fill='#222'>$titulo</text>")
+    [void]$s.AppendLine("<text x='$(($x0 + $x1) / 2)' y='30' font-size='17' font-weight='bold' text-anchor='middle' fill='#222'>$titulo</text>")
     foreach ($pan in $paineis) {
         for ($d = 0; $d -le 8; $d++) {
             for ($k = 2; $k -le 9; $k++) {
@@ -128,23 +171,23 @@ function Bode-Svg($arquivo, $titulo, $series, $eixo, [switch]$soGanho) {
             }
             $x = N (X ([Math]::Pow(10, $d)))
             [void]$s.AppendLine("<line x1='$x' y1='$($pan[0])' x2='$x' y2='$($pan[1])' stroke='#bdbdbd' stroke-width='1'/>")
-            [void]$s.AppendLine("<text x='$x' y='$($pan[1] + 16)' font-size='11' text-anchor='middle' fill='#444'>$($rot[$d])</text>")
+            [void]$s.AppendLine("<text x='$x' y='$($pan[1] + 16)' font-size='13' text-anchor='middle' fill='#444'>$($rot[$d])</text>")
         }
         [void]$s.AppendLine("<rect x='$x0' y='$($pan[0])' width='$($x1 - $x0)' height='$($pan[1] - $pan[0])' fill='none' stroke='#555'/>")
     }
     for ($v = $gMin; $v -le $gMax; $v += $eixo.gPasso) {
         $y = N (& $YG $v)
-        [void]$s.AppendLine("<line x1='$x0' y1='$y' x2='$x1' y2='$y' stroke='#bdbdbd' stroke-width='1'/><text x='$($x0 - 6)' y='$y' dy='4' font-size='11' text-anchor='end' fill='#444'>$v</text>")
+        [void]$s.AppendLine("<line x1='$x0' y1='$y' x2='$x1' y2='$y' stroke='#bdbdbd' stroke-width='1'/><text x='$($x0 - 6)' y='$y' dy='4' font-size='13' text-anchor='end' fill='#444'>$v</text>")
     }
-    [void]$s.AppendLine("<text x='22' y='195' font-size='12' text-anchor='middle' fill='#222' transform='rotate(-90 22 195)'>Ganho (dB)</text>")
+    [void]$s.AppendLine("<text x='22' y='195' font-size='14' text-anchor='middle' fill='#222' transform='rotate(-90 22 195)'>Ganho (dB)</text>")
     if (-not $soGanho) {
         for ($v = $pMin; $v -le $pMax; $v += $eixo.pPasso) {
             $y = N (& $YP $v)
-            [void]$s.AppendLine("<line x1='$x0' y1='$y' x2='$x1' y2='$y' stroke='#bdbdbd' stroke-width='1'/><text x='$($x0 - 6)' y='$y' dy='4' font-size='11' text-anchor='end' fill='#444'>$v&#176;</text>")
+            [void]$s.AppendLine("<line x1='$x0' y1='$y' x2='$x1' y2='$y' stroke='#bdbdbd' stroke-width='1'/><text x='$($x0 - 6)' y='$y' dy='4' font-size='13' text-anchor='end' fill='#444'>$v&#176;</text>")
         }
-        [void]$s.AppendLine("<text x='22' y='490' font-size='12' text-anchor='middle' fill='#222' transform='rotate(-90 22 490)'>Fase (graus)</text>")
+        [void]$s.AppendLine("<text x='22' y='490' font-size='14' text-anchor='middle' fill='#222' transform='rotate(-90 22 490)'>Fase (graus)</text>")
     }
-    [void]$s.AppendLine("<text x='$(($x0 + $x1) / 2)' y='$($alt - 14)' font-size='12' text-anchor='middle' fill='#222'>Frequ&#234;ncia</text>")
+    [void]$s.AppendLine("<text x='$(($x0 + $x1) / 2)' y='$($alt - 14)' font-size='14' text-anchor='middle' fill='#222'>Frequ&#234;ncia</text>")
     $leg = 0
     foreach ($c in $series) {
         $dash = if ($c.tracejado) { " stroke-dasharray='6 4'" } else { '' }
@@ -155,34 +198,80 @@ function Bode-Svg($arquivo, $titulo, $series, $eixo, [switch]$soGanho) {
             $pp = ($c.d | ForEach-Object { "$(N (X $_[0])),$(N (& $YP $_[2]))" }) -join ' '
             [void]$s.AppendLine("<g clip-path='url(#cp)'><polyline points='$pp' fill='none' stroke='$($c.cor)' stroke-width='$lg'$dash/></g>")
         }
-        $ly = $eixo.legY + 18 * $leg
-        [void]$s.AppendLine("<line x1='$($eixo.legX)' y1='$ly' x2='$($eixo.legX + 25)' y2='$ly' stroke='$($c.cor)' stroke-width='2'$dash/><text x='$($eixo.legX + 30)' y='$($ly + 4)' font-size='12' fill='#222'>$($c.nome)</text>")
+        $ly = $eixo.legY + 20 * $leg
+        [void]$s.AppendLine("<line x1='$($eixo.legX)' y1='$ly' x2='$($eixo.legX + 25)' y2='$ly' stroke='$($c.cor)' stroke-width='2'$dash/><text x='$($eixo.legX + 30)' y='$($ly + 4)' font-size='14' fill='#222'>$($c.nome)</text>")
         $leg++
     }
+    if ($notas) { Notas-Svg $s $notas $YG $YP (-not $soGanho) }
     [void]$s.AppendLine('</svg>')
     [IO.File]::WriteAllText((Join-Path $outDir $arquivo), $s.ToString(), (New-Object Text.UTF8Encoding $false))
 }
 
 $AZ = '#1f77b4'; $VD = '#2ca02c'; $VM = '#d62728'; $CZ = '#7f7f7f'; $RX = '#9467bd'
 
+# ---------- graficos teoricos com os pontos de referencia marcados ----------
+function F1($x) { $x.ToString('0.0', $pt) }
+function Corte($d, [switch]$pa) { $g = if ($pa) { ($d | ForEach-Object { $_[1] } | Measure-Object -Maximum).Maximum } else { $d[0][1] }; @(Cruzamentos $d ($g - 3.0103)) }
+$cPA1 = Corte $dados.item1 -pa; $cPA2 = Corte $dados.item2 -pa
+$cPB = (Corte $dados.rc_pb)[0]; $corte5 = (Corte $dados.e3)[0]
+$pTL = $TL.gbw / $K3; $pLM = $LM.gbw / $K3
+
 Bode-Svg 'bode_teorico_itens_1_2.svg' 'Passa-alta de 1&#170; ordem, fc = 226 Hz, TL082 (te&#243;rico)' @(
     @{ d = $dados.rc_pa; cor = $CZ; nome = 'antes da parte ativa (RC)'; tracejado = $true },
     @{ d = $dados.item1; cor = $AZ; nome = 'item 1: sa&#237;da, ganho 3' },
     @{ d = $dados.item2; cor = $VM; nome = 'item 2: sa&#237;da, ganho 30' }
-) @{ gMin = -60; gMax = 40; gPasso = 20; pMin = -180; pMax = 90; pPasso = 45; legX = 380; legY = 270 }
+) @{ gMin = -60; gMax = 40; gPasso = 20; pMin = -180; pMax = 90; pPasso = 45; legX = 380; legY = 270 } -notas @(
+    @{ tipo = 'vlinha'; f = $fcPA; texto = "fc = $([Math]::Round($fcPA)) Hz" },
+    @{ tipo = 'texto'; painel = 'g'; f = 3e3; v = 34; cor = $VM; texto = 'K = 30: 29,5 dB'; ancora = 'middle' },
+    @{ tipo = 'texto'; painel = 'g'; f = 3e3; v = 14; cor = $AZ; texto = 'K = 3: 9,5 dB'; ancora = 'middle' },
+    @{ tipo = 'texto'; painel = 'g'; f = 3e3; v = -6; cor = $CZ; texto = 'RC: 0 dB'; ancora = 'middle' },
+    @{ tipo = 'ponto'; painel = 'g'; f = $fcPA; v = (Em $dados.item2 $fcPA 1); cor = $VM; texto = '26,5 dB (&#8722;3 dB)'; dx = -10; dy = -12; ancora = 'end' },
+    @{ tipo = 'ponto'; painel = 'g'; f = $fcPA; v = (Em $dados.item1 $fcPA 1); cor = $AZ; texto = '6,5 dB (&#8722;3 dB)'; dx = -10; dy = -6; ancora = 'end' },
+    @{ tipo = 'ponto'; painel = 'g'; f = $fcPA; v = (Em $dados.rc_pa $fcPA 1); cor = $CZ; texto = '&#8722;3 dB'; dx = -10; dy = 14; ancora = 'end' },
+    @{ tipo = 'inclinacao'; d = $dados.item1; fa = 4; fb = 40; cor = $AZ; texto = '+20 dB/d&#233;c'; desl = -9 },
+    @{ tipo = 'ponto'; painel = 'g'; f = $cPA2[1]; v = (Em $dados.item2 $cPA2[1] 1); cor = $VM; texto = "$([Math]::Round($cPA2[1] / 1e3)) kHz = GBW/30"; dx = 10; dy = -14 },
+    @{ tipo = 'ponto'; painel = 'g'; f = $cPA1[1]; v = (Em $dados.item1 $cPA1[1] 1); cor = $AZ; texto = "$(([Math]::Round($cPA1[1] / 1e5) / 10).ToString('0.#', $pt)) MHz = GBW/3"; dx = 10; dy = -14 },
+    @{ tipo = 'ponto'; painel = 'p'; f = $fcPA; v = 45; cor = '#333'; texto = '+45&#176; em fc'; dx = 10; dy = -12 },
+    @{ tipo = 'texto'; painel = 'p'; f = 3; v = 72; cor = '#333'; texto = 'abaixo de fc: +90&#176;' },
+    @{ tipo = 'texto'; painel = 'p'; f = 2e6; v = -112; cor = '#333'; texto = 'polo do ampop: &#8722;90&#176;'; ancora = 'middle' }
+)
 
 Bode-Svg 'bode_teorico_item_3.svg' 'Passa-baixa de 1&#170; ordem, fc = 9,95 kHz, ganho 10 (te&#243;rico)' @(
     @{ d = $dados.rc_pb; cor = $CZ; nome = 'antes da parte ativa (RC)'; tracejado = $true },
     @{ d = $dados.item3_tl082; cor = $AZ; nome = 'sa&#237;da com TL082 (GBW 3 MHz)' },
     @{ d = $dados.item3_lm324; cor = $VM; nome = 'sa&#237;da com LM324 (GBW 1 MHz)' }
-) @{ gMin = -120; gMax = 40; gPasso = 20; pMin = -180; pMax = 0; pPasso = 45; legX = 100; legY = 270 }
+) @{ gMin = -120; gMax = 40; gPasso = 20; pMin = -180; pMax = 0; pPasso = 45; legX = 100; legY = 270 } -notas @(
+    @{ tipo = 'vlinha'; f = $cPB; texto = "fc = $(Fmt-Freq $cPB)" },
+    @{ tipo = 'texto'; painel = 'g'; f = 30; v = 26; cor = '#333'; texto = 'K = 10: 20 dB'; ancora = 'middle' },
+    @{ tipo = 'texto'; painel = 'g'; f = 30; v = -7; cor = $CZ; texto = 'RC: 0 dB'; ancora = 'middle' },
+    @{ tipo = 'ponto'; painel = 'g'; f = $cPB; v = (Em $dados.item3_tl082 $cPB 1); cor = $AZ; texto = '17 dB (&#8722;3 dB)'; dx = -10; dy = -12; ancora = 'end' },
+    @{ tipo = 'ponto'; painel = 'g'; f = $cPB; v = (Em $dados.rc_pb $cPB 1); cor = $CZ; texto = '&#8722;3 dB'; dx = -10; dy = 10; ancora = 'end' },
+    @{ tipo = 'ponto'; painel = 'g'; f = $pLM; v = (Em $dados.item3_lm324 $pLM 1); cor = $VM; texto = "polo do LM324: GBW/K = $(Fmt-Freq $pLM)"; dx = 10; dy = -30 },
+    @{ tipo = 'ponto'; painel = 'g'; f = $pTL; v = (Em $dados.item3_tl082 $pTL 1); cor = $AZ; texto = "polo do TL082: $(Fmt-Freq $pTL)"; dx = 14; dy = -6 },
+    @{ tipo = 'inclinacao'; d = $dados.rc_pb; fa = 1.5e7; fb = 1.5e8; cor = $CZ; texto = 'RC: &#8722;20 dB/d&#233;c'; desl = -9 },
+    @{ tipo = 'inclinacao'; d = $dados.item3_lm324; fa = 1.5e6; fb = 1.2e7; cor = $VM; texto = 'LM324: &#8722;40 dB/d&#233;c'; desl = 13 },
+    @{ tipo = 'ponto'; painel = 'p'; f = $cPB; v = (Em $dados.item3_lm324 $cPB 2); cor = '#333'; texto = 'em fc: &#8722;45&#176; RC, &#8722;47&#176; TL082, &#8722;50&#176; LM324'; dx = 10; dy = -14 },
+    @{ tipo = 'texto'; painel = 'p'; f = 3e6; v = -80; cor = $CZ; texto = 'RC: &#8722;90&#176;'; ancora = 'middle' },
+    @{ tipo = 'texto'; painel = 'p'; f = 4e7; v = -160; cor = '#333'; texto = 'RC + ampop: &#8722;180&#176;'; ancora = 'middle' }
+)
 
 Bode-Svg 'bode_teorico_item_4.svg' 'Passa-baixa Butterworth de 5&#170; ordem, fc = 1 kHz, ganho 10 (te&#243;rico)' @(
     @{ d = $dados.e1; cor = $VD; nome = 'sa&#237;da do est&#225;gio 1 (a = 1,618)'; fino = $true },
     @{ d = $dados.e2; cor = $RX; nome = 'sa&#237;da do est&#225;gio 2 (a = 0,618)'; fino = $true },
     @{ d = $dados.e3; cor = $VM; nome = 'sa&#237;da do filtro (est&#225;gio 3, 1&#170; ordem)' }
-) @{ gMin = -160; gMax = 40; gPasso = 40; pMin = -720; pMax = 0; pPasso = 90; legX = 100; legY = 270 }
-
+) @{ gMin = -160; gMax = 40; gPasso = 40; pMin = -720; pMax = 0; pPasso = 90; legX = 100; legY = 270 } -notas @(
+    @{ tipo = 'vlinha'; f = $corte5; texto = "fc = $([Math]::Round($corte5)) Hz" },
+    @{ tipo = 'texto'; painel = 'g'; f = 50; v = -14; cor = '#333'; texto = 'K = 2,15 por est&#225;gio: 6,7 / 13,3 / 20 dB'; ancora = 'middle' },
+    @{ tipo = 'ponto'; painel = 'g'; f = $corte5; v = (Em $dados.e3 $corte5 1); cor = $VM; texto = '17 dB (&#8722;3 dB)'; dx = -10; dy = -12; ancora = 'end' },
+    @{ tipo = 'inclinacao'; d = $dados.e1; fa = 1e4; fb = 1e5; cor = $VD; texto = 'est&#225;gio 1: &#8722;40 dB/d&#233;c'; desl = -9 },
+    @{ tipo = 'inclinacao'; d = $dados.e2; fa = 3e3; fb = 2e4; cor = $RX; texto = '&#8722;80 dB/d&#233;c'; desl = -9 },
+    @{ tipo = 'inclinacao'; d = $dados.e3; fa = 2e3; fb = 1.2e4; cor = $VM; texto = 'filtro: &#8722;100 dB/d&#233;c'; desl = 13 },
+    @{ tipo = 'ponto'; painel = 'p'; f = $corte5; v = (Em $dados.e3 $corte5 2); cor = $VM; texto = '&#8722;225&#176; em fc = 5 &#215; (&#8722;45&#176;)'; dx = -10; dy = 14; ancora = 'end' },
+    @{ tipo = 'texto'; painel = 'p'; f = 3e4; v = ((Em $dados.e1 3e4 2) + 30); cor = $VD; texto = '&#8722;180&#176; (2 polos)'; ancora = 'middle' },
+    @{ tipo = 'texto'; painel = 'p'; f = 3e4; v = ((Em $dados.e2 3e4 2) + 30); cor = $RX; texto = '&#8722;360&#176; (4 polos)'; ancora = 'middle' },
+    @{ tipo = 'texto'; painel = 'p'; f = 3e4; v = ((Em $dados.e3 3e4 2) - 40); cor = $VM; texto = '&#8722;450&#176; (5 polos)'; ancora = 'middle' },
+    @{ tipo = 'texto'; painel = 'p'; f = 5e6; v = -100; cor = '#333'; texto = 'acima de 100 kHz: polos do ampop'; ancora = 'middle' }
+)
 # ---------- simulacao x teoria (quando o .DAT existe) ----------
 # Cada .DAT e o Export Data do grafico FREQUENCY: primeira coluna FREQ, depois ganho em dB
 # e fase de cada ponta, na ordem informada em $colunas (indice da coluna de ganho e de fase).

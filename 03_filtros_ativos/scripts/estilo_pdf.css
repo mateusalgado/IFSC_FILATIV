@@ -30,3 +30,6 @@ code { background: #f2f2f2; padding: 0 3px; border-radius: 3px; font-size: 9pt; 
 math { font-size: 1.02em; }
 ul, ol { margin: .5em 0 .5em 1.2em; padding-left: .8em; }
 li { margin: .25em 0; }
+/* esquematico e grafico do Proteus lado a lado */
+.lado p { display: flex; align-items: center; justify-content: space-between; margin: .6em 0 .2em; break-inside: avoid; break-after: avoid; }
+.lado img { margin: 0; }
