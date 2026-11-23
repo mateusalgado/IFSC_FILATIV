@@ -2,7 +2,8 @@
 # os comparativos com o Proteus (quando os .DAT existem) e imprime as tabelas usadas no .md.
 # Modelo do ampop: polo dominante, A(f) = A0 / (1 + j f A0/GBW).
 # Nao inversor de ganho K: Acl = A / (1 + A/K).
-# Sallen-Key de componentes iguais: H = Acl / (s^2 + (3 - Acl) s + 1), s = j f/fc.
+# Sallen-Key (VCVS, Figura 8.3 do Pertence): C1 da entrada + ao terra, C2 de realimentacao,
+# H = Acl / (s^2 R1 R2 C1 C2 + s [C1 (R1 + R2) + R1 C2 (1 - Acl)] + 1).
 # Uso: powershell -ExecutionPolicy Bypass -File scripts/gerar_graficos.ps1
 
 Add-Type -ReferencedAssemblies System.Numerics -TypeDefinition @'
@@ -12,8 +13,9 @@ public static class FT {
   public static Complex PB(double f, double fc) { return 1 / (new Complex(1, f / fc)); }
   public static Complex Amp(double f, double K, double gbw, double a0) {
     Complex A = a0 / (new Complex(1, f * a0 / gbw)); return A / (1 + A / K); }
-  public static Complex SK(double f, double fc, Complex K) {
-    Complex s = new Complex(0, f / fc); return K / (s * s + (3 - K) * s + 1); }
+  public static Complex SK(double f, double R1, double R2, double C1, double C2, Complex K) {
+    Complex s = new Complex(0, 2 * Math.PI * f);
+    return K / (s * s * R1 * R2 * C1 * C2 + s * (C1 * (R1 + R2) + R1 * C2 * (1 - K)) + 1); }
   public static Complex Mul(Complex a, Complex b) { return a * b; }
 }
 '@
@@ -27,16 +29,19 @@ $PI2 = 2 * [Math]::PI
 # ---------- componentes ----------
 $TL = @{ gbw = 3e6; a0 = 2e5 }      # TL082: GBW 3 MHz, A0 106 dB
 $LM = @{ gbw = 1e6; a0 = 1e5 }      # LM324: GBW 1 MHz, A0 100 dB
-$fcPA = 1 / ($PI2 * 6.8e3 * 100e-9) # itens 1 e 2
-$fcPB = 1 / ($PI2 * 1.6e3 * 10e-9)  # item 3
-$fc5  = 1 / ($PI2 * 16e3 * 10e-9)   # item 4
-$K1 = 1 + 20e3 / 10e3               # item 1
-$K2 = 1 + 29e3 / 1e3                # item 2
-$K3 = 1 + 9e3 / 1e3                 # item 3
-$Ka = 1 + 20e3 / 10e3               # 5a ordem, estagio 1
-$Kb = 1 + 3.9e3 / 10e3              # estagio 2 (Q = 0,62)
-$Kc = 1 + 13.8e3 / 10e3             # estagio 3 (Q = 1,61)
-
+# Itens 1 e 2 (Quadro-Projeto 4): C = 10/fc -> 47 nF; R1 = 1/(wc C) -> 15 k
+$fcPA = 1 / ($PI2 * 15e3 * 47e-9)
+$K1 = 1 + 44e3 / 22e3               # item 1: R2 = 22 k, R3 = 44 k (22 k + 22 k)
+$K2 = 1 + 435e3 / 15e3              # item 2: R2 = 15 k, R3 = 435 k (430 k + 5,1 k)
+# Item 3 (Quadro-Projeto 1): C = 10/fc -> 1 nF; R1 -> 16 k
+$fcPB = 1 / ($PI2 * 16e3 * 1e-9)
+$K3 = 1 + 162e3 / 18e3              # R2 = 18 k, R3 = 162 k (150 k + 12 k)
+# Item 4 (Quadro-Projeto 3 + Quadro-Projeto 1): Butterworth n = 5, fc = 1 kHz, KT = 10, K = 10^(1/3) por estagio
+$C5 = 10e-9
+$E1 = @{ R1 = 9.1e3; R2 = 27e3; K = 1 + 78.6e3 / 68e3 }    # a = 1,618034
+$E2 = @{ R1 = 20e3;  R2 = 13e3; K = 1 + 71.6e3 / 62e3 }    # a = 0,618034
+$E3 = @{ R1 = 16e3;             K = 1 + 34.6e3 / 30e3 }    # primeira ordem, por ultimo
+$fc5 = 1e3
 $curvas = @{
     rc_pa  = { param($f) [FT]::PA($f, $fcPA) }
     item1  = { param($f) [FT]::Mul([FT]::PA($f, $fcPA), [FT]::Amp($f, $K1, $TL.gbw, $TL.a0)) }
@@ -44,9 +49,9 @@ $curvas = @{
     rc_pb  = { param($f) [FT]::PB($f, $fcPB) }
     item3_tl082 = { param($f) [FT]::Mul([FT]::PB($f, $fcPB), [FT]::Amp($f, $K3, $TL.gbw, $TL.a0)) }
     item3_lm324 = { param($f) [FT]::Mul([FT]::PB($f, $fcPB), [FT]::Amp($f, $K3, $LM.gbw, $LM.a0)) }
-    e1 = { param($f) [FT]::Mul([FT]::PB($f, $fc5), [FT]::Amp($f, $Ka, $TL.gbw, $TL.a0)) }
-    e2 = { param($f) [FT]::Mul((& $curvas.e1 $f), [FT]::SK($f, $fc5, [FT]::Amp($f, $Kb, $TL.gbw, $TL.a0))) }
-    e3 = { param($f) [FT]::Mul((& $curvas.e2 $f), [FT]::SK($f, $fc5, [FT]::Amp($f, $Kc, $TL.gbw, $TL.a0))) }
+    e1 = { param($f) [FT]::SK($f, $E1.R1, $E1.R2, $C5, $C5, [FT]::Amp($f, $E1.K, $TL.gbw, $TL.a0)) }
+    e2 = { param($f) [FT]::Mul((& $curvas.e1 $f), [FT]::SK($f, $E2.R1, $E2.R2, $C5, $C5, [FT]::Amp($f, $E2.K, $TL.gbw, $TL.a0))) }
+    e3 = { param($f) [FT]::Mul((& $curvas.e2 $f), [FT]::Mul([FT]::PB($f, 1 / ($PI2 * $E3.R1 * $C5)), [FT]::Amp($f, $E3.K, $TL.gbw, $TL.a0))) }
 }
 
 # ---------- amostragem com fase desenrolada ----------
@@ -160,7 +165,7 @@ function Bode-Svg($arquivo, $titulo, $series, $eixo, [switch]$soGanho) {
 
 $AZ = '#1f77b4'; $VD = '#2ca02c'; $VM = '#d62728'; $CZ = '#7f7f7f'; $RX = '#9467bd'
 
-Bode-Svg 'bode_teorico_itens_1_2.svg' 'Passa-alta de 1&#170; ordem, fc = 234 Hz, TL082 (te&#243;rico)' @(
+Bode-Svg 'bode_teorico_itens_1_2.svg' 'Passa-alta de 1&#170; ordem, fc = 226 Hz, TL082 (te&#243;rico)' @(
     @{ d = $dados.rc_pa; cor = $CZ; nome = 'antes da parte ativa (RC)'; tracejado = $true },
     @{ d = $dados.item1; cor = $AZ; nome = 'item 1: sa&#237;da, ganho 3' },
     @{ d = $dados.item2; cor = $VM; nome = 'item 2: sa&#237;da, ganho 30' }
@@ -172,10 +177,10 @@ Bode-Svg 'bode_teorico_item_3.svg' 'Passa-baixa de 1&#170; ordem, fc = 9,95 kHz,
     @{ d = $dados.item3_lm324; cor = $VM; nome = 'sa&#237;da com LM324 (GBW 1 MHz)' }
 ) @{ gMin = -120; gMax = 40; gPasso = 20; pMin = -180; pMax = 0; pPasso = 45; legX = 100; legY = 270 }
 
-Bode-Svg 'bode_teorico_item_4.svg' 'Passa-baixa Butterworth de 5&#170; ordem, fc = 995 Hz, ganho 9,92 (te&#243;rico)' @(
-    @{ d = $dados.e1; cor = $VD; nome = 'sa&#237;da do est&#225;gio 1 (1&#170; ordem)'; fino = $true },
-    @{ d = $dados.e2; cor = $RX; nome = 'sa&#237;da do est&#225;gio 2 (Q = 0,62)'; fino = $true },
-    @{ d = $dados.e3; cor = $VM; nome = 'sa&#237;da do filtro (est&#225;gio 3, Q = 1,61)' }
+Bode-Svg 'bode_teorico_item_4.svg' 'Passa-baixa Butterworth de 5&#170; ordem, fc = 1 kHz, ganho 10 (te&#243;rico)' @(
+    @{ d = $dados.e1; cor = $VD; nome = 'sa&#237;da do est&#225;gio 1 (a = 1,618)'; fino = $true },
+    @{ d = $dados.e2; cor = $RX; nome = 'sa&#237;da do est&#225;gio 2 (a = 0,618)'; fino = $true },
+    @{ d = $dados.e3; cor = $VM; nome = 'sa&#237;da do filtro (est&#225;gio 3, 1&#170; ordem)' }
 ) @{ gMin = -160; gMax = 40; gPasso = 40; pMin = -720; pMax = 0; pPasso = 90; legX = 100; legY = 270 }
 
 # ---------- simulacao x teoria (quando o .DAT existe) ----------
@@ -238,7 +243,16 @@ function Linha($rot, $d, $tipo, $fcNom) {
     }
 }
 "fc nominais: PA $($fcPA.ToString('0.00', $pt)) Hz; PB $($fcPB.ToString('0.0', $pt)) Hz; 5a ordem $($fc5.ToString('0.0', $pt)) Hz"
-"Ganhos: K1=$K1 K2=$K2 K3=$K3 | 5a ordem: $Ka x $Kb x $Kc = $(($Ka*$Kb*$Kc).ToString('0.000', $pt)) ($((20*[Math]::Log10($Ka*$Kb*$Kc)).ToString('0.00', $pt)) dB); Q2=$((1/(3-$Kb)).ToString('0.000', $pt)) Q3=$((1/(3-$Kc)).ToString('0.000', $pt))"
+"Ganhos: K1=$K1 K2=$K2 K3=$K3 | 5a ordem: $($E1.K.ToString('0.0000', $pt)) x $($E2.K.ToString('0.0000', $pt)) x $($E3.K.ToString('0.0000', $pt)) = $(($E1.K*$E2.K*$E3.K).ToString('0.000', $pt)) ($((20*[Math]::Log10($E1.K*$E2.K*$E3.K)).ToString('0.00', $pt)) dB)"
+# valores exatos pelo livro (antes de arredondar para comerciais)
+$wc = $PI2 * 1e3; $Kt = [Math]::Pow(10, 1/3)
+foreach ($a in 1.618034, 0.618034) {
+    $r1 = 2 / (($a + [Math]::Sqrt($a*$a + 4*($Kt-1) - 4)) * $C5 * $wc); $r2 = 1 / ($C5*$C5*$r1*$wc*$wc)
+    "Livro, a=$a : K=$($Kt.ToString('0.0000',$pt)) C1max=$((($a*$a+4*($Kt-1))*$C5/4*1e9).ToString('0.00',$pt)) nF R1=$($r1.ToString('0',$pt)) R2=$($r2.ToString('0',$pt)) R3=$(($Kt*($r1+$r2)/($Kt-1)).ToString('0',$pt)) R4=$(($Kt*($r1+$r2)).ToString('0',$pt))"
+}
+"Livro, 1a ordem: R1=$((1/($wc*$C5)).ToString('0',$pt)) R2=$(($Kt/($Kt-1)/($wc*$C5)).ToString('0',$pt)) R3=$(($Kt/($wc*$C5)).ToString('0',$pt))"
+foreach ($e in @{n='E1';v=$E1}, @{n='E2';v=$E2}) { $v = $e.v; $w0 = 1/($C5*[Math]::Sqrt($v.R1*$v.R2))
+    "Comercial $($e.n): f0=$(($w0/$PI2).ToString('0.0',$pt)) Hz  1/Q=$((($v.R2 + $v.R1*(2-$v.K))/[Math]::Sqrt($v.R1*$v.R2)).ToString('0.0000',$pt))  K=$($v.K.ToString('0.0000',$pt))" }
 "`n### Teorico"
 '| Curva | Ganho na banda passante | fc (-3 dB) | Ganho em fc | Fase em fc | Taxa de atenuacao | Corte superior |'
 Linha 'RC passa-alta' $dados.rc_pa 'pa' $fcPA

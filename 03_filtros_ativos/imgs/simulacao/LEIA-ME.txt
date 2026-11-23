@@ -15,3 +15,7 @@ Folha inteira (escopo Current Sheet, 200 DPI), origem dos recortes; o grafico sa
 
 Os graficos simulacao x teoria nao sao prints: saem dos dados exportados (.DAT, na pasta dados/)
 pelo script scripts/gerar_graficos.ps1 e ficam em imgs/geradas/.
+
+As imagens desta pasta foram exportadas de novo em 23/11/2026, depois de refazer a simulacao
+com o projeto do capitulo 8 do Pertence (ver guia_proteus.md). No item 4 o sinal percorre
+U2 -> U3 -> U1 (o estagio de primeira ordem, U1, e o ultimo).
