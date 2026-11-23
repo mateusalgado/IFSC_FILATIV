@@ -146,6 +146,17 @@ function Notas-Svg($s, $notas, $YG, $YP, $temFase) {
                 $xt = $xm - $desl * [Math]::Cos($rad); $yt = $ym - $desl * [Math]::Sin($rad)
                 [void]$s.AppendLine("<text x='$(N $xt)' y='$(N $yt)' font-size='14' font-weight='bold' text-anchor='middle' fill='$cor' transform='rotate($(N $ang) $(N $xt) $(N $yt))' $halo>$($n.texto)</text>")
             }
+            'taxa' {
+                # dois pontos usados no calculo da taxa, com o triangulo de inclinacao (horizontal em fa, vertical em fb)
+                $xa = X $n.fa; $xb = X $n.fb; $ya = & $YG (Em $n.d $n.fa 1); $yb = & $YG (Em $n.d $n.fb 1)
+                [void]$s.AppendLine("<polyline points='$(N $xa),$(N $ya) $(N $xb),$(N $ya) $(N $xb),$(N $yb)' fill='none' stroke='$cor' stroke-width='1.2' stroke-dasharray='3 2'/>")
+                foreach ($p in @(@($xa, $ya), @($xb, $yb))) { [void]$s.AppendLine("<rect x='$(N ($p[0] - 4.5))' y='$(N ($p[1] - 4.5))' width='9' height='9' fill='white' stroke='$cor' stroke-width='2'/>") }
+                if ($n.texto) {
+                    $dx = if ($null -ne $n.dx) { $n.dx } else { 8 }; $dy = if ($null -ne $n.dy) { $n.dy } else { 0 }
+                    $anc = if ($n.ancora) { $n.ancora } else { 'start' }
+                    [void]$s.AppendLine("<text x='$(N ($xb + $dx))' y='$(N (($ya + $yb) / 2 + $dy))' dy='4' font-size='14' font-weight='bold' text-anchor='$anc' fill='$cor' $halo>$($n.texto)</text>")
+                }
+            }
         }
     }
 }
@@ -299,22 +310,63 @@ function Par($chave, $cor, $nome) {
     if ($sim.ContainsKey($chave)) { @{ d = $sim[$chave]; cor = $cor; nome = "$nome (Proteus)" } }
     @{ d = $dados[$chave]; cor = $cor; nome = "$nome (te&#243;rico)"; tracejado = $true; fino = $true }
 }
+# Marcacoes dos graficos de comparacao: valores lidos nos dados do Proteus.
+# Os quadrados sao os dois pontos usados na taxa de atenuacao (trecho linear da queda).
+function Tx($d, $fa, $fb) { (Inclinacao $d $fa $fb).ToString('+0.0;-0.0', $pt) }
+function Gd($d, $f) { (Em $d $f 1).ToString('0.0', $pt) }
+function Ph($d, $f) { (Em $d $f 2).ToString('+0.0;-0.0', $pt) }
 if ($sim.ContainsKey('item1')) {
+    $s1 = Corte $sim.item1 -pa; $s2 = Corte $sim.item2 -pa; $fa = $fcPA / 100; $fb = $fcPA / 10
     Bode-Svg 'bode_sim_x_teoria_itens_1_2.svg' 'Passa-alta: Proteus (cont&#237;nuo) &#215; te&#243;rico (tracejado)' @(
         (Par 'rc_pa' $CZ 'RC') + (Par 'item1' $AZ 'ganho 3') + (Par 'item2' $VM 'ganho 30')
-    ) @{ gMin = -60; gMax = 40; gPasso = 20; pMin = -180; pMax = 90; pPasso = 45; legX = 380; legY = 222 }
+    ) @{ gMin = -60; gMax = 40; gPasso = 20; pMin = -180; pMax = 90; pPasso = 45; legX = 400; legY = 222 } -notas @(
+        @{ tipo = 'vlinha'; f = $s1[0]; texto = "fc = $([Math]::Round($s1[0])) Hz" },
+        @{ tipo = 'taxa'; d = $sim.rc_pa; fa = $fa; fb = $fb; cor = $CZ },
+        @{ tipo = 'taxa'; d = $sim.item1; fa = $fa; fb = $fb; cor = $AZ },
+        @{ tipo = 'taxa'; d = $sim.item2; fa = $fa; fb = $fb; cor = $VM },
+        @{ tipo = 'texto'; painel = 'g'; f = 1.15; v = -55; cor = '#333'; texto = "$(Tx $sim.item1 $fa $fb) dB/d&#233;c (2,26 a 22,6 Hz)" },
+        @{ tipo = 'ponto'; painel = 'g'; f = $s2[0]; v = (Em $sim.item2 $s2[0] 1); cor = $VM; texto = "$(Gd $sim.item2 $s2[0]) dB"; dx = 10; dy = -10 },
+        @{ tipo = 'ponto'; painel = 'g'; f = $s1[0]; v = (Em $sim.item1 $s1[0] 1); cor = $AZ; texto = "$(Gd $sim.item1 $s1[0]) dB"; dx = 10; dy = 12 },
+        @{ tipo = 'ponto'; painel = 'g'; f = $s2[1]; v = (Em $sim.item2 $s2[1] 1); cor = $VM; texto = "$([Math]::Round($s2[1] / 1e3)) kHz"; dx = 10; dy = -12 },
+        @{ tipo = 'ponto'; painel = 'g'; f = $s1[1]; v = (Em $sim.item1 $s1[1] 1); cor = $AZ; texto = "$(($s1[1] / 1e6).ToString('0.00', $pt)) MHz"; dx = 10; dy = -12 },
+        @{ tipo = 'ponto'; painel = 'p'; f = $s1[0]; v = (Em $sim.item1 $s1[0] 2); cor = '#333'; texto = "$(Ph $sim.item1 $s1[0])&#176; em fc"; dx = 10; dy = -12 }
+    )
 }
 if ($sim.ContainsKey('item3_tl082')) {
+    $s3 = (Corte $sim.rc_pb)[0]; $sT = (Corte $sim.item3_tl082)[0]; $sL = (Corte $sim.item3_lm324)[0]
     Bode-Svg 'bode_sim_x_teoria_item_3.svg' 'Passa-baixa: Proteus (cont&#237;nuo) &#215; te&#243;rico (tracejado)' @(
         (Par 'rc_pb' $CZ 'RC') + (Par 'item3_tl082' $AZ 'TL082') + (Par 'item3_lm324' $VM 'LM324')
-    ) @{ gMin = -120; gMax = 40; gPasso = 20; pMin = -360; pMax = 0; pPasso = 45; legX = 100; legY = 222 }
+    ) @{ gMin = -120; gMax = 40; gPasso = 20; pMin = -360; pMax = 0; pPasso = 45; legX = 100; legY = 222 } -notas @(
+        @{ tipo = 'vlinha'; f = $sT; texto = "fc = $(($sT / 1e3).ToString('0.00', $pt)) kHz" },
+        @{ tipo = 'ponto'; painel = 'g'; f = $sT; v = (Em $sim.item3_tl082 $sT 1); cor = $AZ; texto = "$(Gd $sim.item3_tl082 $sT) dB"; dx = -10; dy = -12; ancora = 'end' },
+        @{ tipo = 'taxa'; d = $sim.rc_pb; fa = 1e5; fb = 1e6; cor = $CZ },
+        @{ tipo = 'taxa'; d = $sim.item3_tl082; fa = 1e5; fb = 1e6; cor = $AZ },
+        @{ tipo = 'taxa'; d = $sim.item3_lm324; fa = 1e5; fb = 1e6; cor = $VM },
+        @{ tipo = 'texto'; painel = 'g'; f = 1.5e6; v = 24; cor = $AZ; texto = "TL082: $(Tx $sim.item3_tl082 1e5 1e6) dB/d&#233;c" },
+        @{ tipo = 'texto'; painel = 'g'; f = 1.5e6; v = 15; cor = $CZ; texto = "RC: $(Tx $sim.rc_pb 1e5 1e6) dB/d&#233;c" },
+        @{ tipo = 'texto'; painel = 'g'; f = 1.5e6; v = 6; cor = $VM; texto = "LM324: $(Tx $sim.item3_lm324 1e5 1e6) dB/d&#233;c" },
+        @{ tipo = 'texto'; painel = 'g'; f = 1.5e6; v = 33; cor = '#333'; texto = 'taxa entre 100 kHz e 1 MHz:' },
+        @{ tipo = 'ponto'; painel = 'p'; f = $sT; v = (Em $sim.item3_tl082 $sT 2); cor = $AZ; texto = "TL082: $(Ph $sim.item3_tl082 $sT)&#176;"; dx = -10; dy = -10; ancora = 'end' },
+        @{ tipo = 'ponto'; painel = 'p'; f = $sL; v = (Em $sim.item3_lm324 $sL 2); cor = $VM; texto = "LM324: $(Ph $sim.item3_lm324 $sL)&#176;"; dx = 10; dy = -8 }
+    )
 }
 if ($sim.ContainsKey('e3')) {
+    $s5 = (Corte $sim.e3)[0]
     Bode-Svg 'bode_sim_x_teoria_item_4.svg' '5&#170; ordem: Proteus (cont&#237;nuo) &#215; te&#243;rico (tracejado)' @(
         (Par 'e1' $VD 'est&#225;gio 1') + (Par 'e2' $RX 'est&#225;gio 2') + (Par 'e3' $VM 'sa&#237;da')
-    ) @{ gMin = -160; gMax = 40; gPasso = 40; pMin = -720; pMax = 0; pPasso = 90; legX = 100; legY = 222 }
+    ) @{ gMin = -160; gMax = 40; gPasso = 40; pMin = -720; pMax = 0; pPasso = 90; legX = 100; legY = 222 } -notas @(
+        @{ tipo = 'vlinha'; f = $s5; texto = "fc = $([Math]::Round($s5)) Hz" },
+        @{ tipo = 'ponto'; painel = 'g'; f = $s5; v = (Em $sim.e3 $s5 1); cor = $VM; texto = "$(Gd $sim.e3 $s5) dB"; dx = -10; dy = -12; ancora = 'end' },
+        @{ tipo = 'taxa'; d = $sim.e1; fa = 2e3; fb = 4e3; cor = $VD },
+        @{ tipo = 'taxa'; d = $sim.e2; fa = 2e3; fb = 4e3; cor = $RX },
+        @{ tipo = 'taxa'; d = $sim.e3; fa = 2e3; fb = 4e3; cor = $VM },
+        @{ tipo = 'texto'; painel = 'g'; f = 1.5e4; v = 22; cor = $VD; texto = "est&#225;gio 1: $(Tx $sim.e1 2e3 4e3) dB/d&#233;c" },
+        @{ tipo = 'texto'; painel = 'g'; f = 1.5e4; v = 11; cor = $RX; texto = "est&#225;gio 2: $(Tx $sim.e2 2e3 4e3) dB/d&#233;c" },
+        @{ tipo = 'texto'; painel = 'g'; f = 1.5e4; v = 0; cor = $VM; texto = "sa&#237;da: $(Tx $sim.e3 2e3 4e3) dB/d&#233;c" },
+        @{ tipo = 'texto'; painel = 'g'; f = 1.5e4; v = 33; cor = '#333'; texto = 'taxa entre 2 e 4 kHz:' },
+        @{ tipo = 'ponto'; painel = 'p'; f = $s5; v = (Em $sim.e3 $s5 2); cor = $VM; texto = "$(Ph $sim.e3 $s5)&#176; em fc"; dx = -10; dy = 14; ancora = 'end' }
+    )
 }
-
 # ---------- tabelas para o .md ----------
 function Linha($rot, $d, $tipo, $fcNom) {
     if ($tipo -eq 'pa') {

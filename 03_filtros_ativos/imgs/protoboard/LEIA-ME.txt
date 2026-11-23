@@ -9,4 +9,5 @@ Nomes: f5_<frequencia>.jpeg
 - f5_estagio1.jpeg, f5_estagio2.jpeg -> conferencia das saidas dos estagios em 100 Hz (opcional)
 
 esquematico_bancada.svg / .png -> esquematico de montagem com os pinos do TL082,
-                                  usado no guia_bancada.md e na Figura 7 do relatorio (desenhado a mao, nao sai de script)
+                                  usado no guia_bancada.md (desenhado a mao, nao sai de script)
+esquematico_bancada_relatorio.svg -> so o circuito, com letras maiores, usado na Figura 7 do relatorio

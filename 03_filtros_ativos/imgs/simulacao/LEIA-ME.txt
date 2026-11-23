@@ -1,6 +1,8 @@
 Imagens exportadas do Proteus (File > Export Graphics > Export Bitmap).
 
-Grafico FREQUENCY de cada projeto (escopo Current Graph, 300 DPI), usado no relatorio:
+Grafico FREQUENCY de cada projeto, usado no relatorio. O grafico foi reduzido a metade na folha
+(a fonte do Proteus nao escala, entao fica proporcionalmente maior), exportado com escopo
+Current Sheet a 600 DPI e recortado. Escalas de ganho travadas em Edit Graph > Set Y-Scales.
 - bode_proteus_itens_1_2.png
 - bode_proteus_item_3.png
 - bode_proteus_item_4.png
@@ -19,6 +21,3 @@ pelo script scripts/gerar_graficos.ps1 e ficam em imgs/geradas/.
 As imagens desta pasta foram exportadas de novo em 23/11/2026, depois de refazer a simulacao
 com o projeto do capitulo 8 do Pertence (ver guia_proteus.md). No item 4 o sinal percorre
 U2 -> U3 -> U1 (o estagio de primeira ordem, U1, e o ultimo).
-
-bode_proteus_<item>_rel.png: copia do grafico com os tracos engrossados e reduzida para 1800 px,
-usada no relatorio (o original fino some quando a imagem e reduzida no PDF).

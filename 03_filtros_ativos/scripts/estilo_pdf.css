@@ -33,3 +33,8 @@ li { margin: .25em 0; }
 /* esquematico e grafico do Proteus lado a lado */
 .lado p { display: flex; align-items: center; justify-content: space-between; margin: .6em 0 .2em; break-inside: avoid; break-after: avoid; }
 .lado img { margin: 0; }
+/* o modelo do pandoc poe 50 px de margem no corpo e 40 px nas figuras: as margens ja vem do @page */
+body { padding: 0 !important; }
+figure { margin: .6em 0 .2em; }
+/* legenda nao se divide entre duas paginas */
+p:has(> em:only-child) { break-inside: avoid; }
