@@ -206,7 +206,7 @@ $$K_1=1+\frac{78{,}6}{68}=2{,}156\qquad K_2=1+\frac{71{,}6}{62}=2{,}155\qquad K_
 $$K_T=2{,}156\cdot 2{,}155\cdot 2{,}153=10{,}0\ \text{V/V}\ (20{,}0\ \text{dB})$$
 
 | Estágio | | $R_1$ | $R_2$ | $R_3$ | $R_4$ |
-|---|---|---:|---:|---:|---:|
+|--------------|---|---:|---:|---:|---:|
 | 1 (2ª ordem) | calculado | 9,32 kΩ | 27,2 kΩ | 68,1 kΩ | 78,7 kΩ |
 | | usado | 9,1 kΩ | 27 kΩ | 68 kΩ | 78,6 kΩ (75 k + 3,6 k) |
 | 2 (2ª ordem) | calculado | 19,7 kΩ | 12,9 kΩ | 60,7 kΩ | 70,1 kΩ |
@@ -253,7 +253,7 @@ O Proteus desenha a fase entre -180° e +180°, com saltos de 360° quando ela p
 **Tabela 1 - Passa-alta: ganho na banda, início da atenuação e corte.**
 
 | Curva | Ganho na banda (dB)<br>teoria | Ganho na banda (dB)<br>Proteus | Início, -1 dB (Hz)<br>teoria | Início, -1 dB (Hz)<br>Proteus | Corte, -3 dB (Hz)<br>teoria | Corte, -3 dB (Hz)<br>Proteus |
-|---|---:|---:|---:|---:|---:|---:|
+|--------------|---:|---:|---:|---:|---:|---:|
 | Antes do amplificador (RC) | 0,00 | 0,00 | 444 | 444 | 226 | 226 |
 | Depois, K = 3 | 9,54 | 9,54 | 443 | 443 | 226 | 226 |
 | Depois, K = 30 | 29,52 | 29,52 | 439 | 440 | 225 | 225 |
@@ -261,7 +261,7 @@ O Proteus desenha a fase entre -180° e +180°, com saltos de 360° quando ela p
 **Tabela 2 - Passa-alta: ganho e fase no corte, taxa de atenuação e corte superior.**
 
 | Curva | Ganho no corte (dB)<br>teoria | Ganho no corte (dB)<br>Proteus | Fase no corte<br>teoria | Fase no corte<br>Proteus | Taxa (dB/déc)<br>teoria | Taxa (dB/déc)<br>Proteus | Corte superior<br>teoria | Corte superior<br>Proteus |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|--------------|---:|---:|---:|---:|---:|---:|---:|---:|
 | Antes do amplificador (RC) | -3,01 | -3,01 | +45,0° | +45,0° | -20,0 | -20,0 | não há | não há |
 | Depois, K = 3 | 6,53 | 6,53 | +45,0° | +45,0° | -20,0 | -20,0 | 1,00 MHz | 1,38 MHz |
 | Depois, K = 30 | 26,51 | 26,51 | +45,0° | +45,0° | -20,0 | -20,0 | 100 kHz | 117 kHz |
@@ -309,7 +309,7 @@ O Proteus desenha a fase entre -180° e +180°, com saltos de 360° quando ela p
 **Tabela 5 - Passa-baixa: ganho na banda, início da atenuação e corte.**
 
 | Curva | Ganho na banda (dB)<br>teoria | Ganho na banda (dB)<br>Proteus | Início, -1 dB (kHz)<br>teoria | Início, -1 dB (kHz)<br>Proteus | Corte, -3 dB (kHz)<br>teoria | Corte, -3 dB (kHz)<br>Proteus |
-|---|---:|---:|---:|---:|---:|---:|
+|--------------|---:|---:|---:|---:|---:|---:|
 | Antes do amplificador (RC) | 0,00 | 0,00 | 5,06 | 5,04 | 9,95 | 9,91 |
 | Depois, TL082 | 20,00 | 20,00 | 5,06 | 5,04 | 9,94 | 9,90 |
 | Depois, LM324 | 20,00 | 20,00 | 5,03 | 5,00 | 9,85 | 9,78 |
@@ -317,7 +317,7 @@ O Proteus desenha a fase entre -180° e +180°, com saltos de 360° quando ela p
 **Tabela 6 - Passa-baixa: ganho e fase no corte e taxa de atenuação (100 kHz a 1 MHz).**
 
 | Curva | Ganho no corte (dB)<br>teoria | Ganho no corte (dB)<br>Proteus | Fase no corte<br>teoria | Fase no corte<br>Proteus | Taxa (dB/déc)<br>teoria | Taxa (dB/déc)<br>Proteus |
-|---|---:|---:|---:|---:|---:|---:|
+|--------------|---:|---:|---:|---:|---:|---:|
 | Antes do amplificador (RC) | -3,01 | -3,01 | -45,0° | -45,0° | -20,0 | -19,9 |
 | Depois, TL082 | 16,99 | 16,99 | -46,9° | -46,6° | -30,3 | -29,0 |
 | Depois, LM324 | 16,99 | 16,99 | -50,3° | -51,9° | -37,0 | -41,3 |
@@ -363,7 +363,7 @@ O Proteus desenha a fase entre -180° e +180°, com saltos de 360° quando ela p
 **Tabela 9 - Quinta ordem: ganho na banda, início da atenuação e corte.**
 
 | Ponto | Ganho na banda (dB)<br>teoria | Ganho na banda (dB)<br>Proteus | Início, -1 dB (Hz)<br>teoria | Início, -1 dB (Hz)<br>Proteus | Corte, -3 dB (Hz)<br>teoria | Corte, -3 dB (Hz)<br>Proteus |
-|---|---:|---:|---:|---:|---:|---:|
+|--------------|---:|---:|---:|---:|---:|---:|
 | Saída do estágio 1 | 6,67 | 6,67 | 533 | 533 | 863 | 863 |
 | Saída do estágio 2 | 13,34 | 13,34 | 1050 | 1050 | 1130 | 1130 |
 | Saída do filtro | 20,00 | 20,00 | 881 | 881 | 998 | 998 |
@@ -371,7 +371,7 @@ O Proteus desenha a fase entre -180° e +180°, com saltos de 360° quando ela p
 **Tabela 10 - Quinta ordem: ganho e fase no corte e taxa de atenuação (2 a 4 kHz).**
 
 | Ponto | Ganho no corte (dB)<br>teoria | Ganho no corte (dB)<br>Proteus | Fase no corte<br>teoria | Fase no corte<br>Proteus | Taxa (dB/déc)<br>teoria | Taxa (dB/déc)<br>Proteus |
-|---|---:|---:|---:|---:|---:|---:|
+|--------------|---:|---:|---:|---:|---:|---:|
 | Saída do estágio 1 | 3,66 | 3,66 | -78,7° | -78,7° | -37,6 | -37,6 |
 | Saída do estágio 2 | 10,33 | 10,33 | -211,8° | -211,7° | -82,1 | -82,1 |
 | Saída do filtro | 16,99 | 16,99 | -226,4° | -226,3° | -99,7 | -99,7 |
@@ -388,7 +388,7 @@ Em filtros de ordem $n$, a taxa esperada é de $n$ × 20 dB/déc. A Tabela 11 co
 **Tabela 11 - Taxa de atenuação: esperada, teórica e simulada.**
 
 | Circuito | Ordem $n$ | Esperada, $n$ × 20 (dB/déc) | Teoria (dB/déc) | Proteus (dB/déc) |
-|---|:---:|---:|---:|---:|
+|--------------|:---:|---:|---:|---:|
 | Item 1: passa-alta, K = 3 | 1 | -20 | -20,0 | -20,0 |
 | Item 2: passa-alta, K = 30 | 1 | -20 | -20,0 | -20,0 |
 | Item 3: passa-baixa, antes do amplificador (RC) | 1 | -20 | -20,0 | -19,9 |
@@ -401,7 +401,7 @@ Em filtros de ordem $n$, a taxa esperada é de $n$ × 20 dB/déc. A Tabela 11 co
 **Tabela 12 - Especificado e medido no Proteus, na saída de cada circuito.**
 
 | Circuito | Ganho especificado (dB) | Ganho no Proteus (dB) | Corte especificado | Corte no Proteus, -3 dB | Início da atenuação, -1 dB | Início / corte | Fase no corte |
-|---|---:|---:|---:|---:|---:|---:|---:|
+|--------------|---:|---:|---:|---:|---:|---:|---:|
 | Item 1: passa-alta, K = 3 | 9,54 | 9,54 | 230 Hz | 226 Hz | 443 Hz | 1,96 | +45,0° |
 | Item 2: passa-alta, K = 30 | 29,54 | 29,52 | 230 Hz | 225 Hz | 440 Hz | 1,96 | +45,0° |
 | Item 3: passa-baixa, TL082 | 20,00 | 20,00 | 10 kHz | 9,90 kHz | 5,04 kHz | 0,51 | -46,6° |
