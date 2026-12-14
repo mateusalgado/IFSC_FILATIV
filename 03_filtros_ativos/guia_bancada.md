@@ -1,12 +1,12 @@
 # Roteiro de bancada: passa-baixa Butterworth de 5ª ordem
 
-Dois estágios VCVS de 2ª ordem (Figura 8.3 do Pertence) e um de 1ª ordem (Figura 8.1), K = 2,15 cada. Previsto: 20,0 dB, corte em 998 Hz, -100 dB/déc.
+Dois estágios VCVS de 2ª ordem (Figura 8.3 do Pertence) e um de 1ª ordem (Figura 8.1), K = 2,15 cada. Previsto: 20,0 dB, início da atenuação (-1 dB) em 881 Hz, corte (-3 dB) em 998 Hz e -100 dB/déc.
 
-## Esquemático
+## Circuito
 
-![Esquemático de bancada do filtro de quinta ordem](imgs/protoboard/esquematico_bancada.svg)
+![Circuito do filtro de quinta ordem no Proteus](imgs/simulacao/circuito_item_4.png)
 
-Números em vermelho: pinos do TL082. `Rxy` = resistor `Ry` do livro no estágio `x`. Versão para imprimir: `imgs/protoboard/esquematico_bancada.png`.
+Circuito simulado no Proteus. Os números de pino da figura são do símbolo usado no Proteus, não do TL082: na montagem valem os pinos das tabelas abaixo. `Rxy` = resistor `Ry` do livro no estágio `x`; a coluna "No Proteus" dá o nome do mesmo componente na figura.
 
 ## Material
 
@@ -44,36 +44,36 @@ Desacoplamento: 100 nF do pino 8 ao terra e do pino 4 ao terra, junto de cada CI
 
 ## Ligações
 
-**Estágio 1 (U1A), 2ª ordem, a = 1,618**
+**Estágio 1 (U1A na bancada, U2 no Proteus), 2ª ordem, a = 1,618**
 
-| Componente | Valor | De | Para |
-|---|---:|---|---|
-| R11 | 9,1 kΩ | entrada | nó A1 |
-| R12 | 27 kΩ | nó A1 | U1 pino 3 |
-| C12 | 10 nF | nó A1 | U1 pino 1 |
-| C11 | 10 nF | U1 pino 3 | terra |
-| R14 | 78,6 kΩ | U1 pino 1 | U1 pino 2 |
-| R13 | 68 kΩ | U1 pino 2 | terra |
+| Componente | No Proteus | Valor | De | Para |
+|---|:---:|---:|---|---|
+| R11 | R9 | 9,1 kΩ | entrada | nó A1 |
+| R12 | R8 | 27 kΩ | nó A1 | U1 pino 3 |
+| C12 | C3 | 10 nF | nó A1 | U1 pino 1 |
+| C11 | C2 | 10 nF | U1 pino 3 | terra |
+| R14 | R3 | 78,6 kΩ | U1 pino 1 | U1 pino 2 |
+| R13 | R4 | 68 kΩ | U1 pino 2 | terra |
 
-**Estágio 2 (U1B), 2ª ordem, a = 0,618**
+**Estágio 2 (U1B na bancada, U3 no Proteus), 2ª ordem, a = 0,618**
 
-| Componente | Valor | De | Para |
-|---|---:|---|---|
-| R21 | 20 kΩ | U1 pino 1 | nó A2 |
-| R22 | 13 kΩ | nó A2 | U1 pino 5 |
-| C22 | 10 nF | nó A2 | U1 pino 7 |
-| C21 | 10 nF | U1 pino 5 | terra |
-| R24 | 71,6 kΩ | U1 pino 7 | U1 pino 6 |
-| R23 | 62 kΩ | U1 pino 6 | terra |
+| Componente | No Proteus | Valor | De | Para |
+|---|:---:|---:|---|---|
+| R21 | R11 | 20 kΩ | U1 pino 1 | nó A2 |
+| R22 | R10 | 13 kΩ | nó A2 | U1 pino 5 |
+| C22 | C5 | 10 nF | nó A2 | U1 pino 7 |
+| C21 | C4 | 10 nF | U1 pino 5 | terra |
+| R24 | R5 | 71,6 kΩ | U1 pino 7 | U1 pino 6 |
+| R23 | R6 | 62 kΩ | U1 pino 6 | terra |
 
-**Estágio 3 (U2A), 1ª ordem**
+**Estágio 3 (U2A na bancada, U1 no Proteus), 1ª ordem**
 
-| Componente | Valor | De | Para |
-|---|---:|---|---|
-| R31 | 16 kΩ | U1 pino 7 | U2 pino 3 |
-| C31 | 10 nF | U2 pino 3 | terra |
-| R33 | 34,6 kΩ | U2 pino 1 | U2 pino 2 |
-| R32 | 30 kΩ | U2 pino 2 | terra |
+| Componente | No Proteus | Valor | De | Para |
+|---|:---:|---:|---|---|
+| R31 | R7 | 16 kΩ | U1 pino 7 | U2 pino 3 |
+| C31 | C1 | 10 nF | U2 pino 3 | terra |
+| R33 | R1 | 34,6 kΩ | U2 pino 1 | U2 pino 2 |
+| R32 | R2 | 30 kΩ | U2 pino 2 | terra |
 
 U2B (sobra): pino 5 no terra, pino 6 no pino 7. Saída do filtro: U2 pino 1.
 
@@ -83,7 +83,8 @@ U2B (sobra): pino 5 no terra, pino 6 no pino 7. Saída do filtro: U2 pino 1.
 2. Conferência em 100 Hz: U1 pino 1 = 2,2 Vpp; U1 pino 7 = 4,6 Vpp; U2 pino 1 = 10,0 Vpp.
 3. CH1 na entrada, CH2 na saída, as duas pontas em x10 e os canais configurados igual.
 4. Em cada frequência: Vpp dos dois canais, atraso Δt (ou fase) e foto da tela. Fase = -360° · f · Δt.
-5. Corte: frequência em que a saída cai a 0,707 do valor em 100 Hz (≈ 7,1 Vpp).
+5. Início da atenuação (-1 dB): frequência em que a saída cai a 0,891 do valor em 100 Hz (≈ 8,9 Vpp). Previsto: 881 Hz.
+6. Corte (-3 dB): frequência em que a saída cai a 0,707 do valor em 100 Hz (≈ 7,1 Vpp). Previsto: 998 Hz.
 
 | Frequência | Saída prevista | Fase | Fase na tela |
 |---:|---:|---:|---:|

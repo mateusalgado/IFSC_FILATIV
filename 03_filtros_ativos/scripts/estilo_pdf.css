@@ -38,3 +38,7 @@ body { padding: 0 !important; }
 figure { margin: .6em 0 .2em; }
 /* legenda nao se divide entre duas paginas */
 p:has(> em:only-child) { break-inside: avoid; }
+
+/* titulo de tabela (paragrafo so em negrito) fica junto da tabela */
+p:has(> strong:only-child) { break-after: avoid; }
+table { break-inside: avoid; }
