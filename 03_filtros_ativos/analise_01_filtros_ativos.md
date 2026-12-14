@@ -27,7 +27,7 @@ $$K=1+\frac{R_3}{R_2}\qquad\text{(8-1)}$$
 
 $$R_1=\frac{R_2R_3}{R_2+R_3}\qquad\text{(8-2)}$$
 
-$$R_1=\frac{1}{b\,\omega_c C}\qquad\text{(8-3)}$$
+$$R_1=\frac{1}{b\omega_c C}\qquad\text{(8-3)}$$
 
 $$R_2=\frac{K}{K-1}R_1\qquad\text{(8-4)}$$
 
@@ -55,7 +55,7 @@ $R_1$ e $R_2$ em série até a entrada não inversora, $C_1$ dessa entrada ao te
 
 $$K=1+\frac{R_4}{R_3}\qquad\text{(8-11)}$$
 
-$$R_1=\frac{2}{\left[aC_2+\sqrt{\left[a^2+4b(K-1)\right]C_2^2-4bC_1C_2}\,\right]\omega_c}\qquad\text{(8-12)}$$
+$$R_1=\frac{2}{\left[aC_2+\sqrt{\left[a^2+4b(K-1)\right]C_2^2-4bC_1C_2}\right]\omega_c}\qquad\text{(8-12)}$$
 
 $$R_2=\frac{1}{bC_1C_2R_1\omega_c^2}\qquad\text{(8-13)}$$
 
@@ -120,11 +120,11 @@ $$K_1=1+\frac{44}{22}=3{,}00\qquad K_2=1+\frac{435}{15}=30{,}0\qquad\text{(8-17)
 
 ### 3.2 Item 3: passa-baixa, 10 kHz (Quadro-Projeto 1)
 
-$$C=\frac{10}{10\,000}=0{,}001\ \mu\text{F}=1\ \text{nF}$$
+$$C=\frac{10}{10000}=0{,}001\ \mu\text{F}=1\ \text{nF}$$
 
 Com $b=1$ e $K=10$:
 
-$$R_1=\frac{1}{b\,\omega_c C}=\frac{1}{2\pi\cdot 10\,000\cdot 1\times10^{-9}}=15{,}9\ \text{k}\Omega\ \rightarrow\ 16\ \text{k}\Omega\qquad\text{(8-3)}$$
+$$R_1=\frac{1}{b\omega_c C}=\frac{1}{2\pi\cdot 10000\cdot 1\times10^{-9}}=15{,}9\ \text{k}\Omega\ \rightarrow\ 16\ \text{k}\Omega\qquad\text{(8-3)}$$
 
 $$R_2=\frac{K}{K-1}R_1=\frac{10}{9}\cdot 15{,}9\ \text{k}\Omega=17{,}7\ \text{k}\Omega\ \rightarrow\ 18\ \text{k}\Omega\qquad\text{(8-4)}$$
 
@@ -171,7 +171,7 @@ Foi usado $C_1=C_2=10$ nF em todos os estágios, como no exemplo da seção 8.4 
 
 $$C_1\le\frac{\left[a^2+4b(K-1)\right]C_2}{4b}=\frac{\left[2{,}618+4{,}618\right]\cdot 10\ \text{nF}}{4}=18{,}1\ \text{nF}\qquad\text{(8-16)}$$
 
-$$R_1=\frac{2}{\left[1{,}618+\sqrt{7{,}236-4}\,\right]\cdot 10\times10^{-9}\cdot 6283}=9{,}32\ \text{k}\Omega\ \rightarrow\ 9{,}1\ \text{k}\Omega\qquad\text{(8-12)}$$
+$$R_1=\frac{2}{\left[1{,}618+\sqrt{7{,}236-4}\right]\cdot 10\times10^{-9}\cdot 6283}=9{,}32\ \text{k}\Omega\ \rightarrow\ 9{,}1\ \text{k}\Omega\qquad\text{(8-12)}$$
 
 $$R_2=\frac{1}{bC_1C_2R_1\omega_c^2}=\frac{1}{(10\times10^{-9})^2\cdot 9316\cdot 6283^2}=27{,}2\ \text{k}\Omega\ \rightarrow\ 27\ \text{k}\Omega\qquad\text{(8-13)}$$
 
@@ -183,9 +183,9 @@ $$R_4=K(R_1+R_2)=2{,}154\cdot 36{,}5\ \text{k}\Omega=78{,}7\ \text{k}\Omega\ \ri
 
 $$C_1\le\frac{\left[0{,}382+4{,}618\right]\cdot 10\ \text{nF}}{4}=12{,}5\ \text{nF}\qquad\text{(8-16)}$$
 
-$$R_1=\frac{2}{\left[0{,}618+\sqrt{5{,}000-4}\,\right]\cdot 10\times10^{-9}\cdot 6283}=19{,}7\ \text{k}\Omega\ \rightarrow\ 20\ \text{k}\Omega\qquad\text{(8-12)}$$
+$$R_1=\frac{2}{\left[0{,}618+\sqrt{5{,}000-4}\right]\cdot 10\times10^{-9}\cdot 6283}=19{,}7\ \text{k}\Omega\ \rightarrow\ 20\ \text{k}\Omega\qquad\text{(8-12)}$$
 
-$$R_2=\frac{1}{(10\times10^{-9})^2\cdot 19\,674\cdot 6283^2}=12{,}9\ \text{k}\Omega\ \rightarrow\ 13\ \text{k}\Omega\qquad\text{(8-13)}$$
+$$R_2=\frac{1}{(10\times10^{-9})^2\cdot 19674\cdot 6283^2}=12{,}9\ \text{k}\Omega\ \rightarrow\ 13\ \text{k}\Omega\qquad\text{(8-13)}$$
 
 $$R_3=\frac{2{,}154\cdot 32{,}5\ \text{k}\Omega}{1{,}154}=60{,}7\ \text{k}\Omega\ \rightarrow\ 62\ \text{k}\Omega\qquad\text{(8-14)}$$
 
@@ -193,7 +193,7 @@ $$R_4=2{,}154\cdot 32{,}5\ \text{k}\Omega=70{,}1\ \text{k}\Omega\ \rightarrow\ 7
 
 **Estágio 3** (primeira ordem, $b=1$):
 
-$$R_1=\frac{1}{b\,\omega_c C}=\frac{1}{6283\cdot 10\times10^{-9}}=15{,}9\ \text{k}\Omega\ \rightarrow\ 16\ \text{k}\Omega\qquad\text{(8-3)}$$
+$$R_1=\frac{1}{b\omega_c C}=\frac{1}{6283\cdot 10\times10^{-9}}=15{,}9\ \text{k}\Omega\ \rightarrow\ 16\ \text{k}\Omega\qquad\text{(8-3)}$$
 
 $$R_2=\frac{K}{K-1}R_1=\frac{2{,}154}{1{,}154}\cdot 15{,}9\ \text{k}\Omega=29{,}7\ \text{k}\Omega\ \rightarrow\ 30\ \text{k}\Omega\qquad\text{(8-4)}$$
 
