@@ -224,6 +224,8 @@ $$K_T=2{,}156\cdot 2{,}155\cdot 2{,}153=10{,}0\ \text{V/V}\ (20{,}0\ \text{dB})$
 
 **Simulação:** Proteus, gerador senoidal de 1 V, alimentação de ±15 V, análise FREQUENCY de 1 Hz a 200 MHz (100 pontos por década), modelos SPICE `TL082` e `LM324/NS`, pontas no nó RC e nas saídas.
 
+Os valores das colunas "Proteus" foram lidos nos arquivos exportados da simulação (`dados/PASSA_ALTA.DAT`, `dados/PASSA_BAIXA.DAT` e `dados/QUINTA_ORDEM.DAT`), por interpolação entre os pontos simulados. As colunas "teoria" vêm do cálculo com os mesmos valores comerciais; por isso as duas coincidem enquanto o amplificador se comporta como ideal e só se afastam em alta frequência, onde o modelo SPICE do amplificador pesa.
+
 **Grandezas lidas** nos dados exportados do Proteus (Export Graph Data):
 
 - **Ganho na banda passante:** patamar da curva de ganho.
@@ -231,7 +233,6 @@ $$K_T=2{,}156\cdot 2{,}155\cdot 2{,}153=10{,}0\ \text{V/V}\ (20{,}0\ \text{dB})$
 - **Frequência de corte $f_c$:** frequência em que o ganho fica 3 dB abaixo do patamar.
 - **Taxa de atenuação:** diferença de ganho entre dois pontos do trecho linear da banda de rejeição, dividida pelo número de décadas entre eles. É medida no sentido em que o ganho cai. No passa-alta esse sentido é o das frequências decrescentes, por isso a taxa também é negativa (-20 dB/déc). Os dois pontos estão marcados com quadrados nos gráficos de comparação.
 
-Em filtros de ordem $n$, a taxa esperada é de $n$ × 20 dB/déc.
 
 O Proteus desenha a fase entre -180° e +180°, com saltos de 360° quando ela passa desses limites. Nos gráficos de comparação os saltos foram desfeitos e a fase é contínua.
 
@@ -379,6 +380,38 @@ O Proteus desenha a fase entre -180° e +180°, com saltos de 360° quando ela p
 - **Estágios:** a saída do estágio 1 já atenua 1 dB em 533 Hz; a do estágio 2 tem um pico de 15,2 dB perto do corte, que compensa essa queda. Só o conjunto é plano, por isso cada estágio usa os parâmetros $a$ e $b$ da ordem do filtro completo.
 - **Antes e depois do amplificador:** nos estágios de segunda ordem, $C_2$ liga a rede RC à saída do amplificador. A rede fica dentro da realimentação e não há um nó "só com o filtro" para medir; a comparação é feita entre as saídas dos estágios.
 - **Influência do amplificador:** não afeta a banda passante nem a região do corte. Acima de 60 kHz o ganho dos estágios de segunda ordem para de cair no Proteus (patamares de -35 dB e -78 dB), porque o amplificador já não tem ganho para manter a realimentação por $C_2$. O estágio de primeira ordem no fim mantém a saída do filtro abaixo de -140 dB.
+
+### 4.4 Comparação entre os circuitos
+
+Em filtros de ordem $n$, a taxa esperada é de $n$ × 20 dB/déc. A Tabela 11 compara esse valor com o obtido em cada circuito, e a Tabela 12 reúne as demais medidas do Proteus.
+
+**Tabela 11 - Taxa de atenuação: esperada, teórica e simulada.**
+
+| Circuito | Ordem $n$ | Esperada, $n$ × 20 (dB/déc) | Teoria (dB/déc) | Proteus (dB/déc) |
+|---|:---:|---:|---:|---:|
+| Item 1: passa-alta, K = 3 | 1 | -20 | -20,0 | -20,0 |
+| Item 2: passa-alta, K = 30 | 1 | -20 | -20,0 | -20,0 |
+| Item 3: passa-baixa, antes do amplificador (RC) | 1 | -20 | -20,0 | -19,9 |
+| Item 3: passa-baixa, saída com TL082 | 1 | -20 | -30,3 | -29,0 |
+| Item 3: passa-baixa, saída com LM324 | 1 | -20 | -37,0 | -41,3 |
+| Item 4: saída do estágio 1 | 2 | -40 | -37,6 | -37,6 |
+| Item 4: saída do estágio 2 | 4 | -80 | -82,1 | -82,1 |
+| Item 4: saída do filtro | 5 | -100 | -99,7 | -99,7 |
+
+**Tabela 12 - Especificado e medido no Proteus, na saída de cada circuito.**
+
+| Circuito | Ganho especificado (dB) | Ganho no Proteus (dB) | Corte especificado | Corte no Proteus, -3 dB | Início da atenuação, -1 dB | Início / corte | Fase no corte |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Item 1: passa-alta, K = 3 | 9,54 | 9,54 | 230 Hz | 226 Hz | 443 Hz | 1,96 | +45,0° |
+| Item 2: passa-alta, K = 30 | 29,54 | 29,52 | 230 Hz | 225 Hz | 440 Hz | 1,96 | +45,0° |
+| Item 3: passa-baixa, TL082 | 20,00 | 20,00 | 10 kHz | 9,90 kHz | 5,04 kHz | 0,51 | -46,6° |
+| Item 3: passa-baixa, LM324 | 20,00 | 20,00 | 10 kHz | 9,78 kHz | 5,00 kHz | 0,51 | -51,9° |
+| Item 4: quinta ordem | 20,00 | 20,00 | 1 kHz | 998 Hz | 881 Hz | 0,88 | -226,3° |
+
+- **Taxa de atenuação:** os filtros de primeira ordem dão -20 dB/déc e o de quinta ordem dá -99,7 dB/déc, como esperado. Nas saídas do item 3 a taxa passa de -20 dB/déc porque o trecho medido (100 kHz a 1 MHz) já inclui a queda do próprio amplificador; no nó RC, sem o amplificador, ela é de -19,9 dB/déc.
+- **Estágios do item 4:** as taxas de -37,6 e -82,1 dB/déc ficam perto de -40 e -80 dB/déc. A diferença vem do trecho medido (2 a 4 kHz), que ainda está próximo do corte.
+- **Início da atenuação:** nos filtros de primeira ordem a atenuação começa a uma oitava do corte (razão de 1,96 no passa-alta e de 0,51 no passa-baixa). No de quinta ordem ela começa em 0,88 do corte: a banda fica plana até mais perto de $f_c$ e a queda depois dele é cinco vezes mais rápida.
+- **Fase no corte:** ±45° nos filtros de primeira ordem e -226° no de quinta ordem, cinco vezes maior.
 
 ## 5. Implementação prática
 
