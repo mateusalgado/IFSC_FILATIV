@@ -8,4 +8,3 @@ senoide/              -> entrada senoidal
 pulso_5v_refeito/     -> segunda rodada do pulso de 5 V, nao citada no relatorio
 
 Nomes: p2_<entrada>_<frequencia>_<canal ou visao_geral>.jpeg
-As subpastas _descartadas/ guardam telas repetidas ou com cursor mal posicionado.

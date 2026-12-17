@@ -4,6 +4,3 @@ Telas de osciloscopio das medidas em bancada.
                 Nomes: <circuito>_<frequencia>.jpeg
                 CH1 = entrada, CH2 = saida.
 
-2026-10-01/  -> primeira tentativa, descartada. A ponta de prova estava lida
-                como x1 em vez de x10, o que deixou a entrada em ~1,34 Vpp e
-                saturou os circuitos de ganho alto. Nao e citada no relatorio.
